@@ -6,7 +6,7 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const h1 = document.querySelector(".name-wrap h1");
   const canvas = document.querySelector(".name-canvas");
-  if (!h1 || !canvas || reduce || !canvas.getContext) return;
+  if (!h1 || !canvas || !canvas.getContext) return;
 
   const ctx = canvas.getContext("2d");
   const root = document.documentElement;
@@ -64,6 +64,7 @@
     next.forEach((p, i) => {
       const old = pts[i];
       if (old) { p.x = old.x; p.y = old.y; }
+      else if (reduce) { p.x = p.hx; p.y = p.hy; } // reduced motion: no fly-in, start at rest
       else { p.x = p.hx + (Math.random() - 0.5) * 160; p.y = p.hy + (Math.random() - 0.5) * 90; }
     });
     pts = next;
@@ -89,6 +90,7 @@
 
     radius = Math.max(60, Math.min(120, size * 0.95));
     root.classList.add("particles");
+    if (reduce) draw(); // static until the cursor touches it
     wake();
   }
 
@@ -100,7 +102,7 @@
       if (pointer.active) {
         const dx = p.x - pointer.x, dy = p.y - pointer.y, d2 = dx * dx + dy * dy;
         if (d2 < R2 && d2 > 0.01) {
-          const d = Math.sqrt(d2), f = (1 - d / R) * 7;
+          const d = Math.sqrt(d2), f = (1 - d / R) * (reduce ? 4 : 7);
           ax += (dx / d) * f; ay += (dy / d) * f;
         }
       }
